@@ -1,15 +1,9 @@
-## API em Node (Aula 24)
+## Aula 25: o Portfolio em React
 
-Quem escreve precisa de um token. Antes do primeiro uso, crie a tabela e o dono:
-
-    sudo mariadb dwii_db < sql/usuarios.sql
-    cs api-node
-    nmp install
-    node criar-usuario.js dono@portifolio.dev portifolio2026
-
-
-Login e escrita com o token:
-
-    curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"dono@portfolio.dev","senha":"portfolio2026"}'
-    curl -i -X POST http://localhost:3000/api/projetos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Projeto com tranca","ano":2026}'
-    curl -i -X POST http://localhost:3000/api/projetos/8 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Projeto com tranca (editado)","ano":2026}'
+O front novo nasce em 'portfolio-react/' (Vite + React), ao lado do Angular. Para rodar:
+bash
+cd portfolio-react
+npm install
+npm run dev
+Use o código com cuidado.
+A tela abre na porta 5173. Por enquanto os projetos sao fixos no 'src/App.jsx'; A aula 27 traz os dados da API.
