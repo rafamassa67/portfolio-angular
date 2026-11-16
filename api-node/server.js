@@ -35,12 +35,15 @@ app.post('/api/login', async (req, res) => {
     if (!dados || !dados.email || !dados.senha) {
       return res.status(400).json({ erro: 'Informe email e senha' });
     }
-    const [linhas] = await pool.execute('SELECT id, email, senha FROM usuarios WHERE email = ?', [dados.email]);
+    const [linhas] = await pool.execute(
+      'SELECT id, email, senha_hash FROM usuarios WHERE email = ?',
+      [dados.email]
+    );
     const usuario = linhas[0];
     if (!usuario) {
       return res.status(401).json({ erro: 'Email ou senha invalido' });
     }
-    const confere = await bcrypt.compare(dados.senha, usuario.senha);
+    const confere = await bcrypt.compare(dados.senha, usuario.senha_hash);
     if (!confere) {
       return res.status(401).json({ erro: 'Email ou senha invalido' });
     }
@@ -61,6 +64,24 @@ app.get('/api/projetos', async (req, res) => {
   }
 });
 
+app.get('/api/projetos/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ erro: 'ID de projeto invalido' });
+    }
+
+    const sql = "SELECT id, nome, descricao, tecnologias, link_github, ano FROM projetos WHERE id = ? AND status = 'publicado'";
+    const [linhas] = await pool.execute(sql, [id]);
+    if (linhas.length === 0) {
+      return res.status(404).json({ erro: 'Projeto nao encontrado' });
+    }
+    res.json(linhas[0]);
+  } catch (erro) {
+    res.status(500).json({ erro: 'Falha ao buscar projeto: ' + erro.message });
+  }
+});
+
 app.post('/api/projetos', autenticar, async (req, res) => {
   try {
     const dados = req.body;
@@ -71,7 +92,7 @@ app.post('/api/projetos', autenticar, async (req, res) => {
     }
 
     const sql = 'INSERT INTO projetos (nome, descricao, tecnologias, link_github, ano, status) VALUES (?, ?, ?, ?, ?, ?)';
-    
+
     const [resultado] = await pool.execute(sql, [
       dados.nome,
       dados.descricao ?? '',
@@ -96,7 +117,7 @@ app.put('/api/projetos/:id', autenticar, async (req, res) => {
     }
 
     const sql = 'UPDATE projetos SET nome = ?, descricao = ?, tecnologias = ?, link_github = ?, ano = ? WHERE id = ?';
-    
+
     const [resultado] = await pool.execute(sql, [
       dados.nome,
       dados.descricao ?? '',
@@ -117,14 +138,14 @@ app.put('/api/projetos/:id', autenticar, async (req, res) => {
 });
 
 app.delete('/api/projetos/:id', autenticar, async (req, res) => {
-  try{
+  try {
     const [resultado] = await pool.execute('DELETE FROM projetos WHERE id = ?', [req.params.id]);
     if (resultado.affectedRows === 0) {
-      return res.status(404).json({erro: 'Projeto não encontrado'});
+      return res.status(404).json({ erro: 'Projeto não encontrado' });
     }
     res.status(204).end();
   } catch (erro) {
-    res.status(500).json({erro: 'Falha no servidor: ' + erro.message });
+    res.status(500).json({ erro: 'Falha no servidor: ' + erro.message });
   }
 });
 
