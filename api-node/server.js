@@ -42,20 +42,13 @@ app.post('/api/login', async (req, res) => {
     if (!dados || !dados.email || !dados.senha) {
       return res.status(400).json({ erro: 'Informe email e senha' });
     }
-
-    const [linhas] = await pool.execute(
-      'SELECT id, email, senha_hash FROM usuarios WHERE email = ?',
-      [dados.email]
-    );
-
+    const [linhas] = await pool.execute('SELECT id, email, senha FROM usuarios WHERE email = ?', [dados.email]);
     const usuario = linhas[0];
 
     if (!usuario) {
       return res.status(401).json({ erro: 'Email ou senha invalido' });
     }
-
-    const confere = await bcrypt.compare(dados.senha, usuario.senha_hash);
-
+    const confere = await bcrypt.compare(dados.senha, usuario.senha);
     if (!confere) {
       return res.status(401).json({ erro: 'Email ou senha invalido' });
     }
@@ -81,6 +74,24 @@ app.get('/api/projetos', async (req, res) => {
     res.json(linhas);
   } catch (erro) {
     res.status(500).json({ erro: 'Falha ao buscar projetos: ' + erro.message });
+  }
+});
+
+app.get('/api/projetos/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ erro: 'ID de projeto invalido' });
+    }
+
+    const sql = "SELECT id, nome, descricao, tecnologias, link_github, ano FROM projetos WHERE id = ? AND status = 'publicado'";
+    const [linhas] = await pool.execute(sql, [id]);
+    if (linhas.length === 0) {
+      return res.status(404).json({ erro: 'Projeto nao encontrado' });
+    }
+    res.json(linhas[0]);
+  } catch (erro) {
+    res.status(500).json({ erro: 'Falha ao buscar projeto: ' + erro.message });
   }
 });
 
@@ -160,12 +171,8 @@ app.put('/api/projetos/:id', autenticar, async (req, res) => {
 
 // Excluir projeto (protegido)
 app.delete('/api/projetos/:id', autenticar, async (req, res) => {
-  try {
-    const [resultado] = await pool.execute(
-      'DELETE FROM projetos WHERE id = ?',
-      [req.params.id]
-    );
-
+  try{
+    const [resultado] = await pool.execute('DELETE FROM projetos WHERE id = ?', [req.params.id]);
     if (resultado.affectedRows === 0) {
       return res.status(404).json({ erro: 'Projeto não encontrado' });
     }
