@@ -42,13 +42,13 @@ app.post('/api/login', async (req, res) => {
     if (!dados || !dados.email || !dados.senha) {
       return res.status(400).json({ erro: 'Informe email e senha' });
     }
-    const [linhas] = await pool.execute('SELECT id, email, senha FROM usuarios WHERE email = ?', [dados.email]);
+    const [linhas] = await pool.execute('SELECT id, email, senha_hash FROM usuarios WHERE email = ?', [dados.email]);
     const usuario = linhas[0];
 
     if (!usuario) {
       return res.status(401).json({ erro: 'Email ou senha invalido' });
     }
-    const confere = await bcrypt.compare(dados.senha, usuario.senha);
+    const confere = await bcrypt.compare(dados.senha, usuario.senha_hash);
     if (!confere) {
       return res.status(401).json({ erro: 'Email ou senha invalido' });
     }
@@ -89,24 +89,6 @@ app.get('/api/projetos/:id', async (req, res) => {
     if (linhas.length === 0) {
       return res.status(404).json({ erro: 'Projeto nao encontrado' });
     }
-    res.json(linhas[0]);
-  } catch (erro) {
-    res.status(500).json({ erro: 'Falha ao buscar projeto: ' + erro.message });
-  }
-});
-
-// Buscar projeto por ID (GET público)
-app.get('/api/projetos/:id', async (req, res) => {
-  try {
-    const [linhas] = await pool.execute(
-      "SELECT id, nome, descricao, tecnologias, link_github, ano FROM projetos WHERE id = ? AND status = 'publicado'",
-      [req.params.id]
-    );
-
-    if (linhas.length === 0) {
-      return res.status(404).json({ erro: 'Projeto nao encontrado' });
-    }
-
     res.json(linhas[0]);
   } catch (erro) {
     res.status(500).json({ erro: 'Falha ao buscar projeto: ' + erro.message });
