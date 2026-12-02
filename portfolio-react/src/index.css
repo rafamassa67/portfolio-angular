@@ -12,3 +12,5 @@ main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
 .card .meta { margin: 0 0 8px; color: #6b7280; font-size: 14px; }
 .card a { color: #3b579d; font-weight: bold; text-decoration: none; }
 footer { text-align: center; color: #6b7280; padding: 24px; font-size: 14px; }
+.erro { color: #b91c1c; font-weight: bold; }
+.catalogo { margin-top: 32px; }
