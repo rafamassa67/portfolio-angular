@@ -848,3 +848,62 @@ Para entrar, o usuario precisa existir no banco (Aula 24):
 
     cd api-node
     node criar-usuario.js email senha
+
+---
+
+### Como rodar o projeto do zero (na ordem)
+
+1. **Banco de dados:** inicie o MariaDB (`sudo service mariadb start`) e garanta que o banco `dwii_db` e as tabelas estejam criados.
+2. **Criar usuário de login:** na pasta `api-node/`, rode `node criar-usuario.js seu-email@exemplo.com sua-senha` para cadastrar quem pode acessar a gestão.
+3. **Subir a API:** ainda em `api-node/`, instale as dependências e inicie o servidor:
+   ```bash
+   npm install
+   node server.js
+   ```
+4. **Liberar a porta 3000:** na aba *Ports* do Codespace, mude a visibilidade da porta `3000` para **Public**.
+5. **Configurar o endereço no front:** abra `portfolio-react/src/api.js` e cole a URL pública da porta `3000` (sem `/` no final).
+6. **Subir o front-end:** em outro terminal, entre na pasta do React e inicie a aplicação:
+   ```bash
+   cd portfolio-react
+   npm install
+   npm run dev
+   ```
+
+---
+
+### Endereços do front-end
+
+* **`/`**: página pública do portfólio, que lista os projetos do banco, o catálogo de tecnologias e a área de contato.
+* **`/gestao`**: área administrativa com login; após entrar, permite cadastrar, editar e excluir projetos.
+* **`*`**: página de erro 404 (*Página não encontrada*) exibida para qualquer endereço inexistente, com link de volta para `/`.
+
+---
+
+### Tabela: Tela × Pedido à API × Precisa de token
+
+| Tela / Ação | Pedido à API | Precisa de token? |
+| :--- | :--- | :---: |
+| Início — Listar projetos | `GET /api/projetos` | Não |
+| Início — Listar catálogo | `GET /api/tecnologias` | Não |
+| Gestão — Fazer login | `POST /api/login` | Não |
+| Gestão — Cadastrar projeto | `POST /api/projetos` | Sim |
+| Gestão — Editar projeto | `PUT /api/projetos/:id` | Sim |
+| Gestão — Excluir projeto | `DELETE /api/projetos/:id` | Sim |
+
+---
+
+### O que este front ainda não faz
+
+1. **Não gerencia o catálogo de tecnologias pela interface:** a lista de tecnologias é apenas exibida na página inicial, sem formulário de cadastro ou exclusão no painel.
+2. **Não verifica a validade do token ao abrir a página:** se o token armazenado no `localStorage` já estiver expirado, a tela de gestão abre inicialmente e só redireciona para o login quando uma ação de escrita recebe status `401` da API.
+
+---
+
+### Por que esconder a tela de gestão não protege os dados
+
+Esconder rotas ou botões no React não protege os dados porque todo o código do front-end roda no navegador do usuário e qualquer pessoa pode fazer requisições diretas à API via terminal ou Postman. Quem realmente protege os dados é a **API no back-end**, que valida o token JWT no cabeçalho `Authorization` antes de permitir qualquer alteração no banco.
+
+---
+
+*Uso de IA: utilizei inteligência artificial como apoio para implementar a edição de projetos (`PUT`), o tratamento de token expirado (`401`) e a estruturação das seções deste README.*
+

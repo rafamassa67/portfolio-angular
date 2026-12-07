@@ -3,6 +3,8 @@ import API from './api.js';
 
 function Catalogo() {
   const [tecnologias, setTecnologias] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
 
   async function buscarTecnologias() {
     try {
@@ -13,7 +15,9 @@ function Catalogo() {
       const dados = await resposta.json();
       setTecnologias(dados);
     } catch (falha) {
-      console.error('Não deu para carregar as tecnologias: ' + falha.message);
+      setErro('Não deu para carregar o catálogo: ' + falha.message);
+    } finally {
+      setCarregando(false);
     }
   }
 
@@ -24,6 +28,8 @@ function Catalogo() {
   return (
     <section className="catalogo">
       <h2>Catálogo de tecnologias</h2>
+      {carregando && <p>Carregando catálogo...</p>}
+      {erro && <p className="erro">{erro}</p>}
       <ul>
         {tecnologias.map((tec) => (
           <li key={tec.id}>
