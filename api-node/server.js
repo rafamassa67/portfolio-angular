@@ -76,6 +76,17 @@ app.get('/api/projetos', async (req, res) => {
     res.status(500).json({ erro: 'Falha ao buscar projetos: ' + erro.message });
   }
 });
+// Listar tecnologias ativas (GET público)
+app.get('/api/tecnologias', async (req, res) => {
+  try {
+    const sql = "SELECT id, nome, descricao, categoria, ano_criacao FROM tecnologias WHERE status = 'ativo' ORDER BY categoria, nome";
+    const [linhas] = await pool.execute(sql);
+
+    res.json(linhas);
+  } catch (erro) {
+    res.status(500).json({ erro: 'Falha ao buscar tecnologias: ' + erro.message });
+  }
+});
 
 app.get('/api/projetos/:id', async (req, res) => {
   try {
