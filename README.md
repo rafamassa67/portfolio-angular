@@ -396,7 +396,7 @@ O comando abaixo deve ser executado dentro da pasta `api-node/`:
 ```bash
 cd api-node
 npm install
-node criar-usuario.js rafael@gmail.com <senha>
+node criar-usuario.js dono@portfolio.dev <senha>
 ```
 
 Depois, inicie a API:
@@ -407,76 +407,58 @@ node server.js
 
 Com a API em funcionamento, os comandos de login e os testes das rotas devem ser executados na **raiz do repositório**.
 
-### Login correto
+### Decisões de segurança na autenticação
+
+* **Validade do token (`expiresIn: '24h'`):** O token JWT expira em 24 horas para equilibrar segurança e usabilidade — evita que o administrador precise refazer login a cada poucos minutos durante a manutenção do portfólio, mas limita o tempo de acesso caso o token seja interceptado.
+* **Mensagem única no login (`Credenciais inválidas: e-mail ou senha incorretos.`):** A API devolve exatamente a mesma mensagem tanto quando o e-mail não existe quanto quando a senha está errada, impedindo que um atacante descubra quais e-mails estão cadastrados no banco por tentativa e erro.
+
+### GET `/api/projetos` (rota pública)
 
 ```bash
-curl -i -X POST http://localhost:3000/api/login \
--H "Content-Type: application/json" \
--d '{"email":"rafael@gmail.com","senha":"<senha>"}'
+curl -i http://localhost:3000/api/projetos
 ```
 
 **Resposta:**
 
 ```text
 HTTP/1.1 200 OK
-X-Powered-By: Express
-Access-Control-Allow-Origin: *
 Content-Type: application/json; charset=utf-8
-Content-Length: 188
-ETag: W/"bc-reh8UI6nf1Juoni7WLbFBqASKy8"
-Date: Sun, 25 Oct 2026 19:55:38 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
+
+[{"id":1,"nome":"Portfolio Pessoal","descricao":"Site de portfolio responsivo com PHP, PDO e MariaDB, painel admin e login.","tecnologias":"PHP, MariaDB, CSS, Git","link_github":"https://github.com/usuario/portfolio","ano":2026}]
+```
+
+### Login correto
+
+```bash
+curl -i -X POST http://localhost:3000/api/login \
+-H "Content-Type: application/json" \
+-d '{"email":"dono@portfolio.dev","senha":"<senha>"}'
+```
+
+**Resposta:**
+
+```text
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
 
 {"token":"<token gerado no login>"}
 ```
 
-### Login com senha incorreta
+### Login com senha incorreta ou e-mail inexistente
 
 ```bash
 curl -i -X POST http://localhost:3000/api/login \
 -H "Content-Type: application/json" \
--d '{"email":"rafael@gmail.com","senha":"<senha>"}'
+-d '{"email":"dono@portfolio.dev","senha":"errada"}'
 ```
 
 **Resposta:**
 
 ```text
 HTTP/1.1 401 Unauthorized
-X-Powered-By: Express
-Access-Control-Allow-Origin: *
 Content-Type: application/json; charset=utf-8
-Content-Length: 62
-ETag: W/"3e-7ig1MRwHlLP9az3HUIFuFrCIvuA"
-Date: Sun, 25 Oct 2026 19:56:15 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
 
-{"erro":"Email ou senha inválidos. Confira suas credenciais"}
-```
-
-### Login com email inexistente
-
-```bash
-curl -i -X POST http://localhost:3000/api/login \
--H "Content-Type: application/json" \
--d '{"email":"ninguem@portfolio.dev","senha":"<senha>"}'
-```
-
-**Resposta:**
-
-```text
-HTTP/1.1 401 Unauthorized
-X-Powered-By: Express
-Access-Control-Allow-Origin: *
-Content-Type: application/json; charset=utf-8
-Content-Length: 62
-ETag: W/"3e-7ig1MRwHlLP9az3HUIFuFrCIvuA"
-Date: Sun, 25 Oct 2026 19:56:15 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-{"erro":"Email ou senha inválidos. Confira suas credenciais"}
+{"erro":"Credenciais inválidas: e-mail ou senha incorretos."}
 ```
 
 ### Login sem senha
@@ -484,28 +466,19 @@ Keep-Alive: timeout=5
 ```bash
 curl -i -X POST http://localhost:3000/api/login \
 -H "Content-Type: application/json" \
--d '{"email":"rafael@gmail.com"}'
+-d '{"email":"dono@portfolio.dev"}'
 ```
 
 **Resposta:**
 
 ```text
 HTTP/1.1 400 Bad Request
-X-Powered-By: Express
-Access-Control-Allow-Origin: *
 Content-Type: application/json; charset=utf-8
-Content-Length: 32
-ETag: W/"20-sqCMSDh77HwmN9gNyVfEQ10XtLs"
-Date: Sun, 25 Oct 2026 20:00:54 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
 
 {"erro":"Informe email e senha"}
 ```
 
-O login retorna um token JWT. Esse token deve ser utilizado nas requisições que alteram os projetos.
-
-### Criar um projeto
+### Criar um projeto (com token)
 
 ```bash
 curl -i -X POST http://localhost:3000/api/projetos \
@@ -518,14 +491,12 @@ curl -i -X POST http://localhost:3000/api/projetos \
 
 ```text
 HTTP/1.1 201 Created
-Access-Control-Allow-Origin: *
 Content-Type: application/json; charset=utf-8
-Content-Length: 8
 
 {"id":8}
 ```
 
-### O mesmo POST sem o token
+### POST sem o token
 
 ```bash
 curl -i -X POST http://localhost:3000/api/projetos \
@@ -537,14 +508,12 @@ curl -i -X POST http://localhost:3000/api/projetos \
 
 ```text
 HTTP/1.1 401 Unauthorized
-Access-Control-Allow-Origin: *
 Content-Type: application/json; charset=utf-8
-Content-Length: 24
 
-{"erro":"Acesso não autorizado. Token de autenticação nao informado."}
+{"erro":"Acesso negado: você precisa enviar um token de autenticação."}
 ```
 
-### O mesmo POST com o token com o último caractere trocado
+### POST com token inválido ou expirado
 
 ```bash
 curl -i -X POST http://localhost:3000/api/projetos \
@@ -557,131 +526,53 @@ curl -i -X POST http://localhost:3000/api/projetos \
 
 ```text
 HTTP/1.1 401 Unauthorized
-Access-Control-Allow-Origin: *
 Content-Type: application/json; charset=utf-8
-Content-Length: 37
 
-{"erro":"Token invalido ou expirado. Acesso nao autorizado"}
+{"erro":"Sua sessão expirou ou o token informado é inválido."}
 ```
 
-### Testes GET 
+### CRUD protegido em `/api/tecnologias`
 
-**1. Login — gerar o token de autenticação**
+**Criar tecnologia:**
 
 ```bash
-curl -X POST http://localhost:3000/api/login \
--H "Content-Type: application/json" \
--d '{"email":"rafael@gmail.com","senha":"<senha>"}'
-```
-
-```json
-{"token":"SEU_TOKEN"}
-```
-
-Depois de receber o token, salve-o na variável:
-
-```bash
-export TOKEN="COLE_AQUI_O_TOKEN"
-```
-
-Para visualizar o token:
-
-```bash
-echo "$TOKEN"
-```
-
-Resposta: 
-
-A saída será o token gerado no login, exibido como texto.
-
-**2. GET `/api/projetos/todos` — com token**
-
-Retorna todos os projetos cadastrados, inclusive os não publicados.
-
-```bash
-curl http://localhost:3000/api/projetos/todos \
--H "Authorization: Bearer $TOKEN"
-```
-
-Resposta:
-
-```json
-[{"id":1,"nome":"Portfolio Pessoal","descricao":"Site de portfolio responsivo com PHP, PDO e MariaDB, painel admin e login.","tecnologias":"PHP, MariaDB, CSS, Git","link_github":"https://github.com/usuario/portfolio","status":"publicado","ano":2026},{"id":5,"nome":"API de Clima","descricao":"Microsservico que consome uma API publica e devolve a previsao em JSON.","tecnologias":"PHP, REST","link_github":"https://github.com/usuario/clima","status":"publicado","ano":2026},{"id":6,"nome":"Jogo da Velha (em construcao)","descricao":"Jogo da velha local - ainda em desenvolvimento.","tecnologias":"JavaScript, HTML","link_github":null,"status":"rascunho","ano":2026},{"id":12,"nome":"aaaaaaaaaaaaaaaa","descricao":"aaaaaaaaaaaaaa","tecnologias":"aaaaaaaaaaaaaa","link_github":"aaaaaaaaaaaaaaaa","status":"publicado","ano":2026},{"id":14,"nome":"Projeto de teste 2","descricao":"","tecnologias":"","link_github":"","status":"publicado","ano":2026},{"id":3,"nome":"App de Tarefas","descricao":"Lista de tarefas com categorias, prazos e filtro por status.","tecnologias":"JavaScript, HTML, CSS","link_github":"https://github.com/usuario/tarefas","status":"publicado","ano":2025},{"id":4,"nome":"Loja Virtual (prototipo)","descricao":"Catalogo de produtos com carrinho e checkout simulado.","tecnologias":"PHP, MariaDB, JavaScript","link_github":"https://github.com/usuario/loja","status":"publicado","ano":2024}]
-```
-
-**3. GET `/api/projetos/:id` — projeto por ID**
-
-Retorna os dados de um projeto publicado pelo seu ID.
-
-```bash
-curl http://localhost:3000/api/projetos/1
-```
-
-Resposta:
-
-```json
-{"id":1,"nome":"Portfolio Pessoal","descricao":"Site de portfolio responsivo com PHP, PDO e MariaDB, painel admin e login.","tecnologias":"PHP, MariaDB, CSS, Git","link_github":"https://github.com/usuario/portfolio","ano":2026}
-```
-
-**4. GET `/api/projetos/todos` — sem token**
-
-Verifica se a rota bloqueia acessos sem autenticação.
-
-```bash
-curl http://localhost:3000/api/projetos/todos
-```
-
-Resposta:
-
-```json
-{
-  "erro": "Acesso não autorizado. Token de autenticação nao informado."
-}
-```
-
-### Alterar um projeto
-
-```bash
-curl -i -X PUT http://localhost:3000/api/projetos/17 \
+curl -i -X POST http://localhost:3000/api/tecnologias \
 -H "Authorization: Bearer $TOKEN" \
 -H "Content-Type: application/json" \
--d '{"nome":"Projeto com tranca (editado)","ano":2026}'
+-d '{"nome":"Docker","categoria":"DevOps","ano_criacao":2013}'
+```
+
+**Resposta:**
+
+```text
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":13}
+```
+
+**Alterar tecnologia:**
+
+```bash
+curl -i -X PUT http://localhost:3000/api/tecnologias/1 \
+-H "Authorization: Bearer $TOKEN" \
+-H "Content-Type: application/json" \
+-d '{"nome":"Docker Engine","categoria":"DevOps","ano_criacao":2013}'
 ```
 
 **Resposta:**
 
 ```text
 HTTP/1.1 200 OK
-Access-Control-Allow-Origin: *
 Content-Type: application/json; charset=utf-8
-Content-Length: 33
 
-{"mensagem":"Projeto atualizado"}
+{"mensagem":"Tecnologia atualizada"}
 ```
 
-### Mesmo comando sem o token
+**Apagar tecnologia:**
 
 ```bash
-curl -i -X PUT http://localhost:3000/api/projetos/17 \
--H "Content-Type: application/json" \
--d '{"nome":"Qualquer um edita","ano":2026}'
-```
-
-**Resposta:**
-
-```text
-HTTP/1.1 401 Unauthorized
-Access-Control-Allow-Origin: *
-Content-Type: application/json; charset=utf-8
-Content-Length: 24
-
-{"erro":"Acesso não autorizado. Token de autenticação nao informado."}
-```
-
-### Apagar um projeto
-
-```bash
-curl -i -X DELETE http://localhost:3000/api/projetos/8 \
+curl -i -X DELETE http://localhost:3000/api/tecnologias/1 \
 -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -689,58 +580,12 @@ curl -i -X DELETE http://localhost:3000/api/projetos/8 \
 
 ```text
 HTTP/1.1 204 No Content
-X-Powered-By: Express
-Access-Control-Allow-Origin: *
-Date: Sun, 25 Oct 2026 20:15:58 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
 ```
 
-### Mesmo comando sem TOKEN
+### O que esta API ainda não faz
 
-```bash
-curl -i -X DELETE http://localhost:3000/api/projetos/17 \
--H "Authorization"
-```
-
-**Resposta:**
-
-```text
-HTTP/1.1 401 Unauthorized
-X-Powered-By: Express
-Access-Control-Allow-Origin: *
-Content-Type: application/json; charset=utf-8
-Content-Length: 74
-ETag: W/"4a-nCyrS9xXSYZCWypg9v2GKs5WW+I"
-Date: Sun, 25 Oct 2026 20:17:33 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-{"erro":"Acesso não autorizado. Token de autenticação nao informado. "}
-```
-
-### ID que não existe
-
-```bash
-curl -i -X DELETE http://localhost:3000/api/projetos/08 \
--H "Authorization: Bearer $TOKEN"
-```
-
-**Resposta:**
-
-```text
-HTTP/1.1 404 Not Found
-X-Powered-By: Express
-Access-Control-Allow-Origin: *
-Content-Type: application/json; charset=utf-8
-Content-Length: 33
-ETag: W/"21-KzJbE6j+laabV/sOTO7Xtcjmk8c"
-Date: Sun, 25 Oct 2026 20:18:13 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-{"erro":"Projeto nao encontrado"}
-```
+1. **Não possui refresh token nem lista de revogação (logout no servidor):** Se o administrador sair no front-end, o token é removido apenas do navegador, mas continua válido até completar as 24 horas caso alguém o tenha copiado.
+2. **Não valida formatos avançados nos campos de entrada:** A API verifica apenas se os campos obrigatórios (`nome`, `email`, `senha`) foram preenchidos, sem validar se `link_github` é uma URL válida ou se `ano` está dentro de um intervalo específico.
 
 ---
 
