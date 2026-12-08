@@ -14,19 +14,31 @@ function Gestao() {
   const [erroLista, setErroLista] = useState('');
   const [projetoEditando, setProjetoEditando] = useState(null);
 
-  // Busca os projetos para exibir na area de gestao
+  // Busca todos os projetos (publicados e rascunhos) para exibir na area de gestao
   async function carregarProjetos() {
     setCarregandoLista(true);
     setErroLista('');
     try {
-      const resposta = await fetch(API + '/api/projetos');
+      const resposta = await fetch(API + '/api/projetos/todos', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      if (resposta.status === 401) {
+        tratarTokenVencido();
+        return;
+      }
       if (!resposta.ok) {
         throw new Error('a API respondeu: ' + resposta.status);
       }
       const dados = await resposta.json();
       setProjetos(dados);
     } catch (falha) {
-      setErroLista('Não deu para carregar a lista: ' + falha.message);
+      if (falha.message === 'Failed to fetch') {
+        setErroLista('A API está desligada ou inacessível no momento. Verifique se o servidor está rodando.');
+      } else {
+        setErroLista('Não deu para carregar a lista: ' + falha.message);
+      }
     } finally {
       setCarregandoLista(false);
     }
@@ -55,7 +67,11 @@ function Gestao() {
       localStorage.setItem('token', dados.token);
       setToken(dados.token);
     } catch (falha) {
-      setErro('Não deu para entrar: ' + falha.message);
+      if (falha.message === 'Failed to fetch') {
+        setErro('Não foi possível conectar ao servidor. A API parece estar desligada.');
+      } else {
+        setErro('Não deu para entrar: ' + falha.message);
+      }
     }
   }
 
@@ -65,7 +81,7 @@ function Gestao() {
     setProjetoEditando(null);
   }
 
-  // Chamado quando qualquer pedido de escrita recebe status 401
+  // Chamado quando qualquer pedido recebe status 401
   function tratarTokenVencido() {
     localStorage.removeItem('token');
     setToken('');
@@ -100,7 +116,11 @@ function Gestao() {
         setProjetoEditando(null);
       }
     } catch (falha) {
-      setErroLista('Não deu para excluir: ' + falha.message);
+      if (falha.message === 'Failed to fetch') {
+        setErroLista('Não foi possível excluir: a API está desligada ou fora do ar.');
+      } else {
+        setErroLista('Não deu para excluir: ' + falha.message);
+      }
     }
   }
 

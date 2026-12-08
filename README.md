@@ -1,4 +1,4 @@
-# Portfólio Angular
+# Portfólio Pessoal (React + Node.js)
 
 ## 📖 Descrição do Projeto
 
@@ -746,75 +746,17 @@ Keep-Alive: timeout=5
 
 ### Aula 25: o Portfolio em React
 
-O front novo nasce em `portfolio-rect/` (Vite + React), ao lado do Angular. Para rodar:
+O front-end principal da aplicação foi desenvolvido em `portfolio-react/` (Vite + React), ao lado do projeto inicial em Angular. Para rodar:
 
 ```bash
 cd portfolio-react
-```
-```bash
 npm install
-```
-```bash
 npm run dev
 ```
 
-```text
-A tela abre na porta 5173. Por enquanto os projetos sao fixos no `src/App.jsx`; a Aula 27 os traz da API.
-```
+A tela abre na porta 5173 e busca os projetos e tecnologias dinamicamente da API em Node.js.
 
 ## Como executar o projeto
-
-Para executar a aplicação, é necessário iniciar três programas: MariaDB, API Node.js e frontend React.
-
-### 1. MariaDB — Banco de dados
-
-Na raiz do repositório:
-
-```bash
-sudo service mariadb start
-```
-
-Caso a tabela de usuários ainda não exista:
-
-```bash
-sudo mariadb dwii_db < sql/usuarios.sql
-```
-
-### 2. API — Node.js
-
-Em um terminal:
-
-```bash
-cd api-node
-npm install
-node server.js
-```
-
-A API será executada na porta 3000.
-
-Para criar um usuário administrativo, utilize:
-
-```bash
-node criar-usuario.js seu-email sua-senha
-```
-
-### 3. Frontend — React
-
-Em outro terminal, na raiz do repositório:
-
-```bash
-cd portfolio-react
-npm install
-npm run dev
-```
-
-O frontend será disponibilizado na porta 5173.
-
-### Configuração da API
-
-O endereço da API é centralizado no arquivo `portfolio-react/src/api.js`.
-
-É necessário configurar esse endereço conforme o ambiente utilizado, especialmente no GitHub Codespaces, onde a porta 3000 precisa estar encaminhada e acessível ao frontend.
 
 ### Aula 26: estado, lista e formulario
 
