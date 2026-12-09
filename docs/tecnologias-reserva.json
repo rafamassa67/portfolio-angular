@@ -1,0 +1,9 @@
+[
+  { "id": 1, "nome": "HTML", "categoria": "Frontend", "descricao": "Linguagem de marcacao para estrutura de paginas.", "ano_criacao": 1993 },
+  { "id": 2, "nome": "CSS", "categoria": "Frontend", "descricao": "Linguagem de estilos para apresentacao visual.", "ano_criacao": 1996 },
+  { "id": 3, "nome": "JavaScript", "categoria": "Frontend", "descricao": "Linguagem de programacao para o navegador.", "ano_criacao": 1995 },
+  { "id": 4, "nome": "React", "categoria": "Frontend", "descricao": "Biblioteca para construir interfaces.", "ano_criacao": 2013 },
+  { "id": 5, "nome": "Node.js", "categoria": "Backend", "descricao": "JavaScript fora do navegador.", "ano_criacao": 2009 },
+  { "id": 6, "nome": "MariaDB", "categoria": "Banco de Dados", "descricao": "SGBD relacional open-source.", "ano_criacao": 2009 },
+  { "id": 7, "nome": "Git", "categoria": "DevOps", "descricao": "Sistema de controle de versao distribuido.", "ano_criacao": 2005 }
+]

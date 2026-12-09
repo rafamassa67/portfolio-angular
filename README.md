@@ -538,7 +538,7 @@ Para publicar de novo depois de mudar o front:
 #### Com a API e sem a API
 
 | Tela | Com a API rodando | Sem a API (Codespace desligado) |
-| :--- | :--- | :--- |
+| :--- | :--- | :--- | Mostra "Não deu para carregar o catálogo" e exibe a cópia de reserva (public/tecnologias-reserva.json), com aviso de dados fixos.
 | Início (`/`) — projetos | Mostra os projetos publicados que vêm do banco. | Mostra o aviso "Não deu para carregar os projetos" e exibe a **cópia de reserva** (`public/projetos-reserva.json`), com a indicação de que são dados fixos. |
 | Início (`/`) — catálogo | Lista as tecnologias do banco. | Mostra "Não deu para carregar o catálogo". |
 | Gestão (`/gestao`) — login | Entra e guarda o token. | Mostra "Não foi possível conectar ao servidor. A API parece estar desligada." |
@@ -546,7 +546,7 @@ Para publicar de novo depois de mudar o front:
 
 #### Cópia de reserva e `.env`
 
-O endereço da API fica em `portfolio-react/.env` (`VITE_API_URL`). O Vite grava esse valor no código durante o `npm run publicar`, então confira o `.env` antes de publicar. A cópia de reserva é o arquivo `portfolio-react/public/projetos-reserva.json`, publicado junto com o site e lido pelo `Inicio.jsx` quando a API falha.
+O endereço da API fica em `portfolio-react/.env` (`VITE_API_URL`). O Vite grava esse valor no código durante o `npm run publicar`, então confira o `.env` antes de publicar. A cópia de reserva é o arquivo `portfolio-react/public/projetos-reserva.json/tecnologias-reserva.json`, publicado junto com o site e lido pelo `Inicio.jsx` quando a API falha.
 
 Antes de mostrar o site para alguem: abrir o Codespace, subir o banco e a API, e por a porta 3000 em Public (ela volta para Private quando o Codespace reinicia).
 
