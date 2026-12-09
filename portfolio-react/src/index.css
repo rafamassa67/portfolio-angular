@@ -14,3 +14,4 @@ main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
 footer { text-align: center; color: #6b7280; padding: 24px; font-size: 14px; }
 .erro { color: #b91c1c; font-weight: bold; }
 .catalogo { margin-top: 32px; }
+.aviso { color: #92400e; background: #fef3c7; padding: 0.5rem 0.75rem; border-radius: 6px; }
